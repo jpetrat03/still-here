@@ -166,10 +166,10 @@ const CELEBS = [
   { year:2000, name:"Lil Loaded",           died:2021, wiki:"https://en.wikipedia.org/wiki/Lil_Loaded" },
   { year:2000, name:"Matthew Mindler",      died:2021, wiki:"https://www.imdb.com/name/nm3432168/" },
   { year:2001, name:"Skilyr Hicks",         died:2021, wiki:"https://www.imdb.com/name/nm5833446/" },
-  { year:2002, name:"Caleb Logan LeBlanc",  died:2015, wiki:"https://www.imdb.com/name/nm7316712/" },
+  { year:2002, name:"Caleb Logan LeBlanc",  died:2015, wiki:"https://thebratayleymakerwikis.fandom.com/wiki/Caleb_LeBlanc" },
   { year:2002, name:"Mya-Lecia Naylor",     died:2019, wiki:"https://en.wikipedia.org/wiki/Mya-Lecia_Naylor" },
   { year:2003, name:"Billy Vigar",          died:2025, wiki:"https://en.wikipedia.org/wiki/Billy_Vigar" },
-  { year:2004, name:"Suhani Bhatnagar",     died:2024, wiki:"https://www.imdb.com/de/name/nm7621669/" },
+  { year:2004, name:"Suhani Bhatnagar",     died:2024, wiki:"https://simple.wikipedia.org/wiki/Suhani_Bhatnagar" },
   { year:2001, name:"Alarm (gamer)",        died:2021, wiki:"https://en.wikipedia.org/wiki/Alarm_(gamer)" },
   { year:1998, name:"Angus Cloud",          died:2023, wiki:"https://en.wikipedia.org/wiki/Angus_Cloud" },
 ];
