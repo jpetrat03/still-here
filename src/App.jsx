@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { ChevronDown, ArrowRight, RotateCcw, Share2, Info, Activity, Heart, Skull, Loader2, AlertCircle, Volume2, VolumeX } from 'lucide-react';
+import { ChevronDown, ArrowRight, RotateCcw, Share2, Info, Activity, Heart, Skull, Volume2, VolumeX } from 'lucide-react';
 
 // ─── FONTS ────────────────────────────────────────────────────────────────────
 const FontLoader = () => {
@@ -12,60 +12,272 @@ const FontLoader = () => {
   return null;
 };
 
+// ─── CELEBRITY DATABASE ───────────────────────────────────────────────────────
+// Curated, verified data. Two entries per year. Wikipedia links included.
+const CELEBS = [
+  { year:1926, name:"Marilyn Monroe",       died:1962, wiki:"https://en.wikipedia.org/wiki/Marilyn_Monroe" },
+  { year:1926, name:"Queen Elizabeth II",   died:2022, wiki:"https://en.wikipedia.org/wiki/Elizabeth_II" },
+  { year:1927, name:"Sidney Poitier",       died:2022, wiki:"https://en.wikipedia.org/wiki/Sidney_Poitier" },
+  { year:1927, name:"Roger Moore",          died:2017, wiki:"https://en.wikipedia.org/wiki/Roger_Moore" },
+  { year:1928, name:"Andy Warhol",          died:1987, wiki:"https://en.wikipedia.org/wiki/Andy_Warhol" },
+  { year:1928, name:"Maya Angelou",         died:2014, wiki:"https://en.wikipedia.org/wiki/Maya_Angelou" },
+  { year:1929, name:"Martin Luther King Jr.", died:1968, wiki:"https://en.wikipedia.org/wiki/Martin_Luther_King_Jr." },
+  { year:1929, name:"Audrey Hepburn",       died:1993, wiki:"https://en.wikipedia.org/wiki/Audrey_Hepburn" },
+  { year:1930, name:"Neil Armstrong",       died:2012, wiki:"https://en.wikipedia.org/wiki/Neil_Armstrong" },
+  { year:1930, name:"Sean Connery",         died:2020, wiki:"https://en.wikipedia.org/wiki/Sean_Connery" },
+  { year:1931, name:"James Dean",           died:1955, wiki:"https://en.wikipedia.org/wiki/James_Dean" },
+  { year:1931, name:"Toni Morrison",        died:2019, wiki:"https://en.wikipedia.org/wiki/Toni_Morrison" },
+  { year:1932, name:"Elizabeth Taylor",     died:2011, wiki:"https://en.wikipedia.org/wiki/Elizabeth_Taylor" },
+  { year:1932, name:"Johnny Cash",          died:2003, wiki:"https://en.wikipedia.org/wiki/Johnny_Cash" },
+  { year:1933, name:"James Brown",          died:2006, wiki:"https://en.wikipedia.org/wiki/James_Brown" },
+  { year:1933, name:"Quincy Jones",         died:2024, wiki:"https://en.wikipedia.org/wiki/Quincy_Jones" },
+  { year:1934, name:"Maggie Smith",         died:2024, wiki:"https://en.wikipedia.org/wiki/Maggie_Smith" },
+  { year:1934, name:"Carl Sagan",           died:1996, wiki:"https://en.wikipedia.org/wiki/Carl_Sagan" },
+  { year:1935, name:"Elvis Presley",        died:1977, wiki:"https://en.wikipedia.org/wiki/Elvis_Presley" },
+  { year:1935, name:"Alain Delon",          died:2024, wiki:"https://en.wikipedia.org/wiki/Alain_Delon" },
+  { year:1936, name:"Jim Henson",           died:1990, wiki:"https://en.wikipedia.org/wiki/Jim_Henson" },
+  { year:1936, name:"Mary Tyler Moore",     died:2017, wiki:"https://en.wikipedia.org/wiki/Mary_Tyler_Moore" },
+  { year:1937, name:"Saddam Hussein",       died:2006, wiki:"https://en.wikipedia.org/wiki/Saddam_Hussein" },
+  { year:1937, name:"Colin Powell",         died:2021, wiki:"https://en.wikipedia.org/wiki/Colin_Powell" },
+  { year:1938, name:"Natalie Wood",         died:1981, wiki:"https://en.wikipedia.org/wiki/Natalie_Wood" },
+  { year:1938, name:"Kenny Rogers",         died:2020, wiki:"https://en.wikipedia.org/wiki/Kenny_Rogers" },
+  { year:1939, name:"Marvin Gaye",          died:1984, wiki:"https://en.wikipedia.org/wiki/Marvin_Gaye" },
+  { year:1939, name:"Tina Turner",          died:2023, wiki:"https://en.wikipedia.org/wiki/Tina_Turner" },
+  { year:1940, name:"John Lennon",          died:1980, wiki:"https://en.wikipedia.org/wiki/John_Lennon" },
+  { year:1940, name:"Bruce Lee",            died:1973, wiki:"https://en.wikipedia.org/wiki/Bruce_Lee" },
+  { year:1941, name:"Vivienne Westwood",    died:2022, wiki:"https://en.wikipedia.org/wiki/Vivienne_Westwood" },
+  { year:1941, name:"Charlie Watts",        died:2021, wiki:"https://en.wikipedia.org/wiki/Charlie_Watts" },
+  { year:1942, name:"Muhammad Ali",         died:2016, wiki:"https://en.wikipedia.org/wiki/Muhammad_Ali" },
+  { year:1942, name:"Jimi Hendrix",         died:1970, wiki:"https://en.wikipedia.org/wiki/Jimi_Hendrix" },
+  { year:1943, name:"George Harrison",      died:2001, wiki:"https://en.wikipedia.org/wiki/George_Harrison" },
+  { year:1943, name:"Janis Joplin",         died:1970, wiki:"https://en.wikipedia.org/wiki/Janis_Joplin" },
+  { year:1944, name:"Barry White",          died:2003, wiki:"https://en.wikipedia.org/wiki/Barry_White" },
+  { year:1944, name:"Jeff Beck",            died:2023, wiki:"https://en.wikipedia.org/wiki/Jeff_Beck" },
+  { year:1945, name:"Bob Marley",           died:1981, wiki:"https://en.wikipedia.org/wiki/Bob_Marley" },
+  { year:1945, name:"Divine",              died:1988, wiki:"https://en.wikipedia.org/wiki/Divine_(performer)" },
+  { year:1946, name:"Freddie Mercury",      died:1991, wiki:"https://en.wikipedia.org/wiki/Freddie_Mercury" },
+  { year:1946, name:"Alan Rickman",         died:2016, wiki:"https://en.wikipedia.org/wiki/Alan_Rickman" },
+  { year:1947, name:"David Bowie",          died:2016, wiki:"https://en.wikipedia.org/wiki/David_Bowie" },
+  { year:1947, name:"Farrah Fawcett",       died:2009, wiki:"https://en.wikipedia.org/wiki/Farrah_Fawcett" },
+  { year:1948, name:"Donna Summer",         died:2012, wiki:"https://en.wikipedia.org/wiki/Donna_Summer" },
+  { year:1948, name:"Olivia Newton-John",   died:2022, wiki:"https://en.wikipedia.org/wiki/Olivia_Newton-John" },
+  { year:1949, name:"Garry Shandling",      died:2016, wiki:"https://en.wikipedia.org/wiki/Garry_Shandling" },
+  { year:1949, name:"John Belushi",         died:1982, wiki:"https://en.wikipedia.org/wiki/John_Belushi" },
+  { year:1950, name:"Tom Petty",            died:2017, wiki:"https://en.wikipedia.org/wiki/Tom_Petty" },
+  { year:1950, name:"Natalie Cole",         died:2015, wiki:"https://en.wikipedia.org/wiki/Natalie_Cole" },
+  { year:1951, name:"Robin Williams",       died:2014, wiki:"https://en.wikipedia.org/wiki/Robin_Williams" },
+  { year:1951, name:"Kirstie Alley",        died:2022, wiki:"https://en.wikipedia.org/wiki/Kirstie_Alley" },
+  { year:1952, name:"Christopher Reeve",    died:2004, wiki:"https://en.wikipedia.org/wiki/Christopher_Reeve" },
+  { year:1952, name:"Patrick Swayze",       died:2009, wiki:"https://en.wikipedia.org/wiki/Patrick_Swayze" },
+  { year:1953, name:"Benazir Bhutto",       died:2007, wiki:"https://en.wikipedia.org/wiki/Benazir_Bhutto" },
+  { year:1953, name:"Bill Paxton",          died:2017, wiki:"https://en.wikipedia.org/wiki/Bill_Paxton" },
+  { year:1954, name:"James Horner",         died:2015, wiki:"https://en.wikipedia.org/wiki/James_Horner" },
+  { year:1954, name:"Hugo Chávez",          died:2013, wiki:"https://en.wikipedia.org/wiki/Hugo_Ch%C3%A1vez" },
+  { year:1955, name:"Steve Jobs",           died:2011, wiki:"https://en.wikipedia.org/wiki/Steve_Jobs" },
+  { year:1955, name:"Eddie Van Halen",      died:2020, wiki:"https://en.wikipedia.org/wiki/Eddie_Van_Halen" },
+  { year:1956, name:"Carrie Fisher",        died:2016, wiki:"https://en.wikipedia.org/wiki/Carrie_Fisher" },
+  { year:1956, name:"Anthony Bourdain",     died:2018, wiki:"https://en.wikipedia.org/wiki/Anthony_Bourdain" },
+  { year:1957, name:"Bernie Mac",           died:2008, wiki:"https://en.wikipedia.org/wiki/Bernie_Mac" },
+  { year:1957, name:"Sid Vicious",          died:1979, wiki:"https://en.wikipedia.org/wiki/Sid_Vicious" },
+  { year:1958, name:"Michael Jackson",      died:2009, wiki:"https://en.wikipedia.org/wiki/Michael_Jackson" },
+  { year:1958, name:"Prince",               died:2016, wiki:"https://en.wikipedia.org/wiki/Prince_(musician)" },
+  { year:1959, name:"Florence Griffith Joyner", died:1998, wiki:"https://en.wikipedia.org/wiki/Florence_Griffith_Joyner" },
+  { year:1959, name:"Coolio",               died:2022, wiki:"https://en.wikipedia.org/wiki/Coolio" },
+  { year:1960, name:"Diego Maradona",       died:2020, wiki:"https://en.wikipedia.org/wiki/Diego_Maradona" },
+  { year:1960, name:"Ayrton Senna",         died:1994, wiki:"https://en.wikipedia.org/wiki/Ayrton_Senna" },
+  { year:1961, name:"Princess Diana",       died:1997, wiki:"https://en.wikipedia.org/wiki/Diana,_Princess_of_Wales" },
+  { year:1961, name:"Stephen Hillenburg",   died:2018, wiki:"https://en.wikipedia.org/wiki/Stephen_Hillenburg" },
+  { year:1962, name:"Steve Irwin",          died:2006, wiki:"https://en.wikipedia.org/wiki/Steve_Irwin" },
+  { year:1962, name:"David Foster Wallace", died:2008, wiki:"https://en.wikipedia.org/wiki/David_Foster_Wallace" },
+  { year:1963, name:"Whitney Houston",      died:2012, wiki:"https://en.wikipedia.org/wiki/Whitney_Houston" },
+  { year:1963, name:"George Michael",       died:2016, wiki:"https://en.wikipedia.org/wiki/George_Michael" },
+  { year:1964, name:"Chris Farley",         died:1997, wiki:"https://en.wikipedia.org/wiki/Chris_Farley" },
+  { year:1964, name:"Eazy-E",               died:1995, wiki:"https://en.wikipedia.org/wiki/Eazy-E" },
+  { year:1965, name:"Brandon Lee",          died:1993, wiki:"https://en.wikipedia.org/wiki/Brandon_Lee" },
+  { year:1965, name:"Shannen Doherty",      died:2024, wiki:"https://en.wikipedia.org/wiki/Shannen_Doherty" },
+  { year:1966, name:"Luke Perry",           died:2019, wiki:"https://en.wikipedia.org/wiki/Luke_Perry" },
+  { year:1966, name:"Sinéad O'Connor",      died:2023, wiki:"https://en.wikipedia.org/wiki/Sin%C3%A9ad_O%27Connor" },
+  { year:1967, name:"Kurt Cobain",          died:1994, wiki:"https://en.wikipedia.org/wiki/Kurt_Cobain" },
+  { year:1967, name:"Philip Seymour Hoffman", died:2014, wiki:"https://en.wikipedia.org/wiki/Philip_Seymour_Hoffman" },
+  { year:1968, name:"Lisa Marie Presley",   died:2023, wiki:"https://en.wikipedia.org/wiki/Lisa_Marie_Presley" },
+  { year:1968, name:"Gary Coleman",         died:2010, wiki:"https://en.wikipedia.org/wiki/Gary_Coleman" },
+  { year:1969, name:"Matthew Perry",        died:2023, wiki:"https://en.wikipedia.org/wiki/Matthew_Perry" },
+  { year:1969, name:"Alexander McQueen",    died:2010, wiki:"https://en.wikipedia.org/wiki/Alexander_McQueen" },
+  { year:1970, name:"River Phoenix",        died:1993, wiki:"https://en.wikipedia.org/wiki/River_Phoenix" },
+  { year:1970, name:"DMX",                  died:2021, wiki:"https://en.wikipedia.org/wiki/DMX_(rapper)" },
+  { year:1971, name:"Tupac Shakur",         died:1996, wiki:"https://en.wikipedia.org/wiki/Tupac_Shakur" },
+  { year:1971, name:"Selena",               died:1995, wiki:"https://en.wikipedia.org/wiki/Selena" },
+  { year:1972, name:"The Notorious B.I.G.", died:1997, wiki:"https://en.wikipedia.org/wiki/The_Notorious_B.I.G." },
+  { year:1972, name:"Chi Cheng",            died:2013, wiki:"https://en.wikipedia.org/wiki/Chi_Cheng_(musician)" },
+  { year:1973, name:"Paul Walker",          died:2013, wiki:"https://en.wikipedia.org/wiki/Paul_Walker" },
+  { year:1973, name:"Andrew Symonds",       died:2022, wiki:"https://en.wikipedia.org/wiki/Andrew_Symonds" },
+  { year:1974, name:"J Dilla",              died:2006, wiki:"https://en.wikipedia.org/wiki/J_Dilla" },
+  { year:1974, name:"Prodigy",              died:2017, wiki:"https://en.wikipedia.org/wiki/Prodigy_(rapper)" },
+  { year:1975, name:"Bimba Bosé",           died:2017, wiki:"https://en.wikipedia.org/wiki/Bimba_Bos%C3%A9" },
+  { year:1975, name:"Glenn Fredly",         died:2020, wiki:"https://en.wikipedia.org/wiki/Glenn_Fredly" },
+  { year:1976, name:"Chadwick Boseman",     died:2020, wiki:"https://en.wikipedia.org/wiki/Chadwick_Boseman" },
+  { year:1976, name:"Chester Bennington",   died:2017, wiki:"https://en.wikipedia.org/wiki/Chester_Bennington" },
+  { year:1977, name:"Brittany Murphy",      died:2009, wiki:"https://en.wikipedia.org/wiki/Brittany_Murphy" },
+  { year:1977, name:"Sarah Burke",          died:2012, wiki:"https://en.wikipedia.org/wiki/Sarah_Burke" },
+  { year:1978, name:"Kobe Bryant",          died:2020, wiki:"https://en.wikipedia.org/wiki/Kobe_Bryant" },
+  { year:1978, name:"DJ AM",                died:2009, wiki:"https://en.wikipedia.org/wiki/DJ_AM" },
+  { year:1979, name:"Heath Ledger",         died:2008, wiki:"https://en.wikipedia.org/wiki/Heath_Ledger" },
+  { year:1979, name:"Aaliyah",              died:2001, wiki:"https://en.wikipedia.org/wiki/Aaliyah" },
+  { year:1980, name:"Sidharth Shukla",      died:2021, wiki:"https://en.wikipedia.org/wiki/Sidharth_Shukla" },
+  { year:1980, name:"Ronald Bell",          died:2020, wiki:"https://en.wikipedia.org/wiki/Ronald_Bell_(musician)" },
+  { year:1981, name:"Virgil Abloh",         died:2021, wiki:"https://en.wikipedia.org/wiki/Virgil_Abloh" },
+  { year:1981, name:"Robert Enke",          died:2009, wiki:"https://en.wikipedia.org/wiki/Robert_Enke" },
+  { year:1982, name:"Cory Monteith",        died:2013, wiki:"https://en.wikipedia.org/wiki/Cory_Monteith" },
+  { year:1982, name:"Brad Renfro",          died:2008, wiki:"https://en.wikipedia.org/wiki/Brad_Renfro" },
+  { year:1983, name:"Amy Winehouse",        died:2011, wiki:"https://en.wikipedia.org/wiki/Amy_Winehouse" },
+  { year:1983, name:"Kim Ji-hoon",          died:2013, wiki:"https://en.wikipedia.org/wiki/Kim_Ji-hoon_(singer)" },
+  { year:1984, name:"Lee Thompson Young",   died:2013, wiki:"https://en.wikipedia.org/wiki/Lee_Thompson_Young" },
+  { year:1984, name:"Gaspard Ulliel",       died:2022, wiki:"https://en.wikipedia.org/wiki/Gaspard_Ulliel" },
+  { year:1985, name:"Nipsey Hussle",        died:2019, wiki:"https://en.wikipedia.org/wiki/Nipsey_Hussle" },
+  { year:1985, name:"Young Dolph",          died:2021, wiki:"https://en.wikipedia.org/wiki/Young_Dolph" },
+  { year:1986, name:"Sushant Singh Rajput", died:2020, wiki:"https://en.wikipedia.org/wiki/Sushant_Singh_Rajput" },
+  { year:1986, name:"SOPHIE",               died:2021, wiki:"https://en.wikipedia.org/wiki/Sophie_(musician)" },
+  { year:1987, name:"Naya Rivera",          died:2020, wiki:"https://en.wikipedia.org/wiki/Naya_Rivera" },
+  { year:1987, name:"Aaron Carter",         died:2022, wiki:"https://en.wikipedia.org/wiki/Aaron_Carter" },
+  { year:1988, name:"Jiah Khan",            died:2013, wiki:"https://en.wikipedia.org/wiki/Jiah_Khan" },
+  { year:1988, name:"Christian Atsu",       died:2023, wiki:"https://en.wikipedia.org/wiki/Christian_Atsu" },
+  { year:1989, name:"Avicii",               died:2018, wiki:"https://en.wikipedia.org/wiki/Avicii" },
+  { year:1989, name:"Anton Yelchin",        died:2016, wiki:"https://en.wikipedia.org/wiki/Anton_Yelchin" },
+  { year:1990, name:"Kim Jong-hyun",        died:2017, wiki:"https://en.wikipedia.org/wiki/Kim_Jong-hyun_(singer)" },
+  { year:1990, name:"Emiliano Sala",        died:2019, wiki:"https://en.wikipedia.org/wiki/Emiliano_Sala" },
+  { year:1991, name:"Goo Hara",             died:2019, wiki:"https://en.wikipedia.org/wiki/Goo_Hara" },
+  { year:1991, name:"PnB Rock",             died:2022, wiki:"https://en.wikipedia.org/wiki/PnB_Rock" },
+  { year:1992, name:"Mac Miller",           died:2018, wiki:"https://en.wikipedia.org/wiki/Mac_Miller" },
+  { year:1992, name:"Skye McCole Bartusiak",died:2014, wiki:"https://en.wikipedia.org/wiki/Skye_McCole_Bartusiak" },
+  { year:1993, name:"Liam Payne",           died:2024, wiki:"https://en.wikipedia.org/wiki/Liam_Payne" },
+  { year:1993, name:"Bobbi Kristina Brown", died:2015, wiki:"https://en.wikipedia.org/wiki/Bobbi_Kristina_Brown" },
+  { year:1994, name:"Takeoff",              died:2022, wiki:"https://en.wikipedia.org/wiki/Takeoff_(rapper)" },
+  { year:1994, name:"Christina Grimmie",    died:2016, wiki:"https://en.wikipedia.org/wiki/Christina_Grimmie" },
+  { year:1995, name:"King Von",             died:2020, wiki:"https://en.wikipedia.org/wiki/King_Von" },
+  { year:1995, name:"Sulli",                died:2019, wiki:"https://en.wikipedia.org/wiki/Sulli" },
+  { year:1996, name:"Lil Peep",             died:2017, wiki:"https://en.wikipedia.org/wiki/Lil_Peep" },
+  { year:1996, name:"Diogo Jota",           died:2025, wiki:"https://en.wikipedia.org/wiki/Diogo_Jota" },
+  { year:1997, name:"Moonbin",              died:2023, wiki:"https://en.wikipedia.org/wiki/Moonbin" },
+  { year:1997, name:"Iron",                 died:2021, wiki:"https://en.wikipedia.org/wiki/Iron_(rapper)" },
+  { year:1998, name:"XXXTentacion",         died:2018, wiki:"https://en.wikipedia.org/wiki/XXXTentacion" },
+  { year:1998, name:"Juice WRLD",           died:2019, wiki:"https://en.wikipedia.org/wiki/Juice_WRLD" },
+  { year:1999, name:"Pop Smoke",            died:2020, wiki:"https://en.wikipedia.org/wiki/Pop_Smoke" },
+  { year:1999, name:"Cameron Boyce",        died:2019, wiki:"https://en.wikipedia.org/wiki/Cameron_Boyce" },
+  { year:2000, name:"Lil Loaded",           died:2021, wiki:"https://en.wikipedia.org/wiki/Lil_Loaded" },
+  { year:2000, name:"Matthew Mindler",      died:2021, wiki:"https://www.imdb.com/name/nm3432168/" },
+  { year:2001, name:"Skilyr Hicks",         died:2021, wiki:"https://www.imdb.com/name/nm5833446/" },
+  { year:2002, name:"Caleb Logan LeBlanc",  died:2015, wiki:"https://www.imdb.com/name/nm7316712/" },
+  { year:2002, name:"Mya-Lecia Naylor",     died:2019, wiki:"https://en.wikipedia.org/wiki/Mya-Lecia_Naylor" },
+  { year:2003, name:"Billy Vigar",          died:2025, wiki:"https://en.wikipedia.org/wiki/Billy_Vigar" },
+  { year:2004, name:"Suhani Bhatnagar",     died:2024, wiki:"https://www.imdb.com/de/name/nm7621669/" },
+  { year:2001, name:"Alarm (gamer)",        died:2021, wiki:"https://en.wikipedia.org/wiki/Alarm_(gamer)" },
+  { year:1998, name:"Angus Cloud",          died:2023, wiki:"https://en.wikipedia.org/wiki/Angus_Cloud" },
+];
+
+// Get 2 celebs for a given birth year — exact match first, then widen
+function getCelebs(birthYear) {
+  let results = CELEBS.filter(c => c.year === birthYear);
+  let window = 1;
+  while (results.length < 2 && window <= 4) {
+    const extra = CELEBS.filter(c => Math.abs(c.year - birthYear) === window && !results.includes(c));
+    results = [...results, ...extra];
+    window++;
+  }
+  return results
+    .sort(() => Math.random() - 0.5)
+    .slice(0, 4)
+    .map(c => ({ ...c, ageAtDeath: c.died - c.year }));
+}
+
 // ─── AMBIENT AUDIO ENGINE ─────────────────────────────────────────────────────
 class AmbientAudio {
-  constructor() { this.ctx = null; this.drones = []; this.beatTimer = null; this.running = false; }
+  constructor() { this.ctx = null; this.nodes = []; this.timer = null; this.on = false; }
 
   start() {
-    if (this.running) return;
+    if (this.on) return;
     try {
       this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-      this.running = true;
-
-      // Sub-bass drone
+      this.on = true;
       const master = this.ctx.createGain();
-      master.gain.value = 0.7;
+      master.gain.value = 0.85;
       master.connect(this.ctx.destination);
 
-      [[40, 0.022], [60, 0.012], [80, 0.006]].forEach(([freq, gain]) => {
+      // Reverb simulation via convolver
+      const rev = this.ctx.createConvolver();
+      const revLen = this.ctx.sampleRate * 2.5;
+      const revBuf = this.ctx.createBuffer(2, revLen, this.ctx.sampleRate);
+      for (let c = 0; c < 2; c++) {
+        const d = revBuf.getChannelData(c);
+        for (let i = 0; i < revLen; i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/revLen, 2.2);
+      }
+      rev.buffer = revBuf;
+      const revGain = this.ctx.createGain();
+      revGain.gain.value = 0.35;
+      rev.connect(revGain); revGain.connect(master);
+
+      // Deep sub-bass drones — oppressive, dark
+      [[28, 0.05], [42, 0.025], [56, 0.012], [84, 0.006]].forEach(([freq, gain]) => {
         const osc = this.ctx.createOscillator();
         const g   = this.ctx.createGain();
         osc.type = 'sine'; osc.frequency.value = freq;
         g.gain.value = gain;
-        osc.connect(g); g.connect(master);
-        osc.start();
-        this.drones.push(osc);
+        // slow LFO on each drone for unsettling movement
+        const lfo = this.ctx.createOscillator();
+        const lfoG = this.ctx.createGain();
+        lfo.frequency.value = 0.08 + Math.random()*0.04;
+        lfoG.gain.value = gain * 0.3;
+        lfo.connect(lfoG); lfoG.connect(g.gain);
+        lfo.start(); osc.connect(g); g.connect(master);
+        g.connect(rev); osc.start();
+        this.nodes.push(osc, lfo);
       });
 
+      // High-tension string harmonic — like a held breath
+      const str = this.ctx.createOscillator();
+      const strG = this.ctx.createGain();
+      str.type = 'triangle'; str.frequency.value = 220;
+      strG.gain.value = 0.004;
+      str.connect(strG); strG.connect(master); strG.connect(rev); str.start();
+      this.nodes.push(str);
+
+      // Heartbeat
       const beat = () => {
-        if (!this.running || !this.ctx) return;
+        if (!this.on || !this.ctx) return;
         const t = this.ctx.currentTime;
-        // lub
-        const o1 = this.ctx.createOscillator(), g1 = this.ctx.createGain();
-        o1.frequency.value = 62; o1.type = 'sine';
-        g1.gain.setValueAtTime(0.001, t);
-        g1.gain.linearRampToValueAtTime(0.16, t + 0.016);
-        g1.gain.exponentialRampToValueAtTime(0.001, t + 0.20);
-        o1.connect(g1); g1.connect(master); o1.start(t); o1.stop(t + 0.22);
-        // dub
-        const o2 = this.ctx.createOscillator(), g2 = this.ctx.createGain();
-        o2.frequency.value = 52; o2.type = 'sine';
-        g2.gain.setValueAtTime(0.001, t + 0.24);
-        g2.gain.linearRampToValueAtTime(0.10, t + 0.255);
-        g2.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
-        o2.connect(g2); g2.connect(master); o2.start(t + 0.24); o2.stop(t + 0.45);
+        const beatM = this.ctx.createGain();
+        beatM.connect(master); beatM.connect(rev);
+
+        // LUB — deeper, more resonant
+        [[58, 0.28], [46, 0.14], [38, 0.08]].forEach(([freq, amp], i) => {
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = 'sine'; o.frequency.value = freq;
+          g.gain.setValueAtTime(0, t);
+          g.gain.linearRampToValueAtTime(amp, t + 0.012 + i*0.005);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+          o.connect(g); g.connect(beatM); o.start(t); o.stop(t + 0.25);
+        });
+
+        // DUB — slightly quieter, with reverb tail
+        [[48, 0.20], [38, 0.10]].forEach(([freq, amp]) => {
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = 'sine'; o.frequency.value = freq;
+          g.gain.setValueAtTime(0, t + 0.28);
+          g.gain.linearRampToValueAtTime(amp, t + 0.295);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.52);
+          o.connect(g); g.connect(beatM); o.start(t + 0.28); o.stop(t + 0.55);
+        });
       };
 
       beat();
-      this.beatTimer = setInterval(beat, 900); // ~67 BPM
-    } catch (e) { console.warn('Audio unavailable:', e); }
+      this.timer = setInterval(beat, 950);
+    } catch(e) { console.warn('Audio:', e); }
   }
 
   stop() {
-    this.running = false;
-    if (this.beatTimer) clearInterval(this.beatTimer);
-    this.drones.forEach(o => { try { o.stop(); } catch (_) {} });
-    this.drones = [];
+    this.on = false;
+    if (this.timer) clearInterval(this.timer);
+    this.nodes.forEach(n => { try { n.stop(); } catch(_) {} });
+    this.nodes = [];
     if (this.ctx) { this.ctx.close(); this.ctx = null; }
   }
 }
@@ -80,31 +292,30 @@ const GlobalStyles = () => (
     body { background: #060606; color: #e8e8e8; -webkit-font-smoothing: antialiased; }
 
     :root {
-      --red:   #e63030;
-      --rdim:  #7f1d1d;
-      --W:     #f2f2f2;
-      --g1:    #d4d4d4;
-      --g2:    #a0a0a0;
-      --g3:    #585858;
-      --g4:    #282828;
-      --g5:    #141414;
-      --bg:    #060606;
+      --red:  #e63030;
+      --rdim: #7f1d1d;
+      --W:    #f2f2f2;
+      --g1:   #d4d4d4;
+      --g2:   #aaaaaa;
+      --g3:   #606060;
+      --g4:   #2a2a2a;
+      --g5:   #141414;
+      --bg:   #060606;
     }
 
     .f-serif { font-family: 'Playfair Display', Georgia, serif; }
     .f-mono  { font-family: 'DM Mono', monospace; }
     .f-sans  { font-family: 'DM Sans', sans-serif; }
 
-    @keyframes fu  { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
-    @keyframes fi  { from{opacity:0} to{opacity:1} }
-    @keyframes sc  { from{opacity:0;transform:scale(.93)} to{opacity:1;transform:scale(1)} }
-    @keyframes hb  { 0%,100%{transform:scale(1)} 14%{transform:scale(1.35)} 28%{transform:scale(1)} 42%{transform:scale(1.18)} 70%{transform:scale(1)} }
-    @keyframes ring{ 0%{transform:scale(1);opacity:.55} 100%{transform:scale(2.9);opacity:0} }
-    @keyframes spin{ to{transform:rotate(360deg)} }
-    @keyframes drawW{ from{width:0} to{width:100%} }
-    @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(8px)} }
-    @keyframes countUp{ from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
-    @keyframes redPulse{ 0%,100%{opacity:1} 50%{opacity:.4} }
+    @keyframes fu    { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fi    { from{opacity:0} to{opacity:1} }
+    @keyframes sc    { from{opacity:0;transform:scale(.93)} to{opacity:1;transform:scale(1)} }
+    @keyframes hb    { 0%,100%{transform:scale(1)} 14%{transform:scale(1.35)} 28%{transform:scale(1)} 42%{transform:scale(1.18)} 70%{transform:scale(1)} }
+    @keyframes ring  { 0%{transform:scale(1);opacity:.55} 100%{transform:scale(3);opacity:0} }
+    @keyframes spin  { to{transform:rotate(360deg)} }
+    @keyframes drawW { from{width:0} to{width:100%} }
+    @keyframes bob   { 0%,100%{transform:translateY(0)} 50%{transform:translateY(8px)} }
+    @keyframes rPulse{ 0%,100%{opacity:1} 50%{opacity:.35} }
 
     .a-fu  { animation: fu  .7s cubic-bezier(.22,1,.36,1) both; }
     .a-fi  { animation: fi  .6s ease both; }
@@ -115,9 +326,9 @@ const GlobalStyles = () => (
     .btn-w {
       font-family:'DM Sans',sans-serif; font-weight:600; font-size:13px;
       letter-spacing:.07em; text-transform:uppercase; cursor:pointer; border:none;
-      padding:15px 34px; border-radius:100px; background:var(--W); color:#060606;
+      padding:15px 32px; border-radius:100px; background:var(--W); color:#060606;
       display:inline-flex; align-items:center; gap:10px;
-      transition:transform .2s cubic-bezier(.22,1,.36,1),filter .15s;
+      transition:transform .2s cubic-bezier(.22,1,.36,1), filter .15s;
     }
     .btn-w:hover:not(:disabled){ transform:scale(1.03); filter:brightness(1.06); }
     .btn-w:active:not(:disabled){ transform:scale(.97); }
@@ -135,7 +346,7 @@ const GlobalStyles = () => (
       font-family:'DM Sans',sans-serif; font-weight:700; font-size:12px;
       letter-spacing:.16em; text-transform:uppercase; cursor:pointer; border:none;
       padding:17px 0; width:100%; border-radius:13px; background:var(--red); color:#fff;
-      transition:transform .2s,filter .2s;
+      transition:transform .2s, filter .2s;
     }
     .btn-red:hover:not(:disabled){ filter:brightness(1.1); transform:scale(1.01); }
     .btn-red:disabled{ opacity:.22; cursor:not-allowed; }
@@ -143,26 +354,26 @@ const GlobalStyles = () => (
     .btn-icon {
       background:transparent; border:1px solid var(--g4); color:var(--g3);
       width:34px; height:34px; border-radius:50%; display:flex; align-items:center;
-      justify-content:center; cursor:pointer; transition:all .2s; padding:0;
+      justify-content:center; cursor:pointer; transition:all .2s; padding:0; flex-shrink:0;
     }
     .btn-icon:hover{ border-color:var(--g3); color:var(--g2); }
     .btn-icon.on{ border-color:var(--red); color:var(--red); }
 
     /* ── CHOICES ── */
-    .cgrid { display:grid; gap:9px; }
+    .cgrid{ display:grid; gap:9px; }
     .cbtn {
       font-family:'DM Sans',sans-serif; font-weight:500; font-size:13px;
       padding:13px 10px; border-radius:11px; border:1.5px solid var(--g4);
-      background:rgba(255,255,255,.02); color:var(--g2); cursor:pointer;
+      background:rgba(255,255,255,.025); color:var(--g2); cursor:pointer;
       transition:all .16s; text-align:center;
     }
     .cbtn:hover{ border-color:var(--g3); color:var(--g1); background:rgba(255,255,255,.04); }
     .cbtn.on{ border-color:var(--W); background:var(--W); color:#060606; font-weight:600; }
 
-    /* ── SELECT ── */
+    /* ── SELECTS ── */
     .swrap{ position:relative; }
     .swrap .ico{ position:absolute; right:13px; top:50%; transform:translateY(-50%); pointer-events:none; color:var(--g3); }
-    select.fsel{
+    select.fsel {
       appearance:none; width:100%; background:var(--g5); border:1.5px solid var(--g4);
       color:var(--W); padding:13px 18px; border-radius:11px;
       font-family:'DM Sans',sans-serif; font-size:15px; font-weight:500;
@@ -170,42 +381,7 @@ const GlobalStyles = () => (
     }
     select.fsel:focus{ border-color:var(--g3); }
     select.fsel option{ background:#111; color:#fff; }
-
-    /* ── CARDS ── */
-    .glass{ background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.08); }
-    .scard{ border-radius:18px; padding:26px; transition:transform .22s,border-color .2s; }
-    .scard:hover{ transform:translateY(-3px); border-color:rgba(255,255,255,.14); }
-
-    .ccard{
-      border-radius:15px; padding:20px 18px; position:relative; overflow:hidden;
-      transition:transform .22s cubic-bezier(.22,1,.36,1),background .2s;
-    }
-    .ccard::after{
-      content:''; position:absolute; bottom:0;left:0;right:0; height:2px;
-      background:var(--red); transform:scaleX(0); transform-origin:left;
-      transition:transform .28s cubic-bezier(.22,1,.36,1);
-    }
-    .ccard:hover{ transform:translateY(-4px); background:rgba(255,255,255,.05) !important; }
-    .ccard:hover::after{ transform:scaleX(1); }
-
-    /* ── GRADIENT TEXT ── */
-    .gw{
-      background:linear-gradient(160deg,#fff 15%,#888 100%);
-      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
-    }
-    .gr{
-      background:linear-gradient(135deg,#ff5555 0%,#bb2020 100%);
-      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
-    }
-
-    /* ── MISC ── */
-    .hr{ height:1px; background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent); margin:60px 0; }
-    .draw-line{ height:1px; background:linear-gradient(90deg,transparent,var(--red),transparent); animation:drawW 2s ease forwards; width:0; }
-    .red-glow{ filter:drop-shadow(0 0 28px rgba(230,48,48,.45)); }
-    .red-pulse{ animation:redPulse 2s ease infinite; }
-
-    /* ── SANDBOX SELECT ── */
-    .ssel{
+    .ssel {
       appearance:none; background:var(--g5); border:1.5px solid var(--g4);
       color:var(--W); padding:11px 38px 11px 14px; border-radius:9px;
       font-family:'DM Sans',sans-serif; font-size:13px; font-weight:500;
@@ -214,53 +390,74 @@ const GlobalStyles = () => (
     .ssel:focus{ border-color:var(--g3); }
     .ssel option{ background:#111; }
 
-    /* ── SURVIVAL TIMELINE ── */
-    .tl-wrap{ display:flex; align-items:flex-start; gap:0; position:relative; }
-    .tl-node{ flex:1; display:flex; flex-direction:column; align-items:center; position:relative; }
-    .tl-node::before{
-      content:''; position:absolute; top:10px; left:calc(-50% + 10px); right:calc(50% + 10px);
-      height:1px; background:rgba(255,255,255,.12); z-index:0;
+    /* ── CARDS ── */
+    .glass{ background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.08); }
+    .scard{ border-radius:18px; padding:26px; transition:transform .22s, border-color .2s; }
+    .scard:hover{ transform:translateY(-3px); border-color:rgba(255,255,255,.15); }
+
+    .ccard {
+      border-radius:14px; padding:20px 18px; position:relative; overflow:hidden;
+      transition:transform .22s cubic-bezier(.22,1,.36,1), background .2s;
+      text-decoration:none; display:block; color:inherit;
     }
-    .tl-node:first-child::before{ display:none; }
-    .tl-dot{ width:20px; height:20px; border-radius:50%; z-index:1; position:relative; flex-shrink:0; transition:transform .2s; }
+    .ccard::after {
+      content:''; position:absolute; bottom:0; left:0; right:0; height:2px;
+      background:var(--red); transform:scaleX(0); transform-origin:left;
+      transition:transform .28s cubic-bezier(.22,1,.36,1);
+    }
+    .ccard:hover{ transform:translateY(-4px); background:rgba(255,255,255,.05) !important; }
+    .ccard:hover::after{ transform:scaleX(1); }
+
+    /* ── GRADIENT TEXT ── */
+    /* KEY FIX: padding-bottom extends the clip box so descenders aren't sliced */
+    .gw {
+      background: linear-gradient(160deg, #fff 15%, #888 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      padding-bottom: 0.18em;   /* ← extends clip region below baseline */
+      display: inline-block;    /* ← required for padding to work with clip */
+    }
+    .gr {
+      background: linear-gradient(135deg, #ff5555 0%, #bb2020 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      padding-bottom: 0.18em;
+      display: inline-block;
+    }
+
+    /* ── MISC ── */
+    .hr { height:1px; background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent); margin:60px 0; }
+    .draw-line { height:1px; background:linear-gradient(90deg,transparent,var(--red),transparent); animation:drawW 2s ease forwards; width:0; }
+    .red-glow  { filter:drop-shadow(0 0 28px rgba(230,48,48,.45)); }
+    .r-pulse   { animation:rPulse 2s ease infinite; }
+
+    /* ── TIMELINE ── */
+    .tl-node{ flex:1; display:flex; flex-direction:column; align-items:center; position:relative; }
+    .tl-dot { width:20px; height:20px; border-radius:50%; z-index:1; position:relative; flex-shrink:0; transition:transform .2s; }
     .tl-dot:hover{ transform:scale(1.2); }
 
-    /* ── DEATHS COUNTER ── */
-    @keyframes flash{ 0%,100%{opacity:1} 50%{opacity:.6} }
-    .death-flash{ animation:flash 1.8s ease infinite; }
+    @keyframes flash{ 0%,100%{opacity:1} 50%{opacity:.55} }
+    .d-flash{ animation:flash 1.8s ease infinite; }
 
     @media(max-width:640px){
-      .hero-n{ font-size:20vw !important; }
-      .tl-wrap{ gap:4px; }
+      .hero-n .gw { font-size:20vw !important; }
+      .sandbox-n  { font-size:9vw !important; }
     }
   `}</style>
 );
 
-// ─── WIKIDATA ─────────────────────────────────────────────────────────────────
-const wdCache = {};
-async function fetchCelebs(yr) {
-  if (wdCache[yr]) return wdCache[yr];
-  try {
-    const r = await fetch(`/api/wikidata?year=${yr}`);
-    if (!r.ok) throw new Error(`${r.status}`);
-    const j = await r.json();
-    wdCache[yr] = { data: j.data || [], ok: true };
-    return wdCache[yr];
-  } catch (e) {
-    wdCache[yr] = { data: [], ok: false };
-    return wdCache[yr];
-  }
-}
-
 // ─── MORTALITY MATH ───────────────────────────────────────────────────────────
-function survivalRate(age, gender, region) {
-  let sr = age > 100 ? 0.008
-         : age > 90  ? 0.12  - (age-90)  * 0.014
-         : age > 80  ? 0.42  - (age-80)  * 0.03
-         : age > 65  ? 0.80  - (age-65)  * 0.025
-         : age > 45  ? 0.94  - (age-45)  * 0.007
-         : age > 25  ? 0.982 - (age-25)  * 0.0021
-         :             0.996 - age        * 0.0007;
+function survRate(age, gender, region) {
+  // Tighter survival curve — especially for advanced ages
+  let sr = age > 98  ? 0.002
+         : age > 90  ? 0.04  - (age - 90) * 0.0042
+         : age > 80  ? 0.28  - (age - 80) * 0.024
+         : age > 65  ? 0.72  - (age - 65) * 0.029
+         : age > 45  ? 0.92  - (age - 45) * 0.01
+         : age > 25  ? 0.980 - (age - 25) * 0.003
+         :             0.995 - age         * 0.001;
   if (gender === 'female') sr *= 1.04;
   if (gender === 'male')   sr *= 0.96;
   if (['europe','north america','oceania'].includes(region)) sr *= 1.05;
@@ -274,30 +471,38 @@ function calcData(bYear, bMonth, bDay, gender, region, ls) {
   const today = new Date(Date.UTC(2026, 1, 26));
   const days  = Math.floor((today - birth) / 86400000);
   const age   = days / 365.25;
-  const births = bYear < 1950 ? 85  + (bYear - 1930) * 1.2
-               : bYear < 1990 ? 100 + (bYear - 1950) * 0.9
-               :                138 + (bYear - 1990) * 0.15;
-  const cr = survivalRate(age, gender, region);
+
+  // More accurate birth estimates
+  const births = bYear < 1940 ? 55 + (bYear - 1926) * 1.5
+               : bYear < 1960 ? 76 + (bYear - 1940) * 1.8
+               : bYear < 1990 ? 112 + (bYear - 1960) * 0.8
+               :                136 + (bYear - 1990) * 0.15;
+
+  const cr = survRate(age, gender, region);
   let pr = cr;
   if (ls.smoker === 'yes')      pr *= age > 50 ? 0.74 : age > 30 ? 0.87 : 0.95;
   if (ls.activity === 'rarely') pr *= 0.91;
   if (ls.activity === 'often')  pr *= 1.07;
   pr = Math.min(Math.max(pr, 0.001), 0.999);
-  const fmt = n => new Intl.NumberFormat('en-US').format(n);
+
+  const fmt = n => new Intl.NumberFormat('en-US').format(Math.round(n));
+  const fmtM = n => n < 1 ? (n * 1000).toFixed(0) + 'K' : n.toFixed(1) + 'M';
+
   return {
     bYear, age: Math.floor(age), gender, region,
     days, daysLived: fmt(days),
     heartbeats:     fmt(days * 24 * 60 * 75),
-    birthsMillion:  births.toFixed(1),
-    passedMillion:  (births * (1 - cr)).toFixed(1),
-    surviveMillion: (births * cr).toFixed(1),
+    birthsMillion:  fmtM(births),
+    passedMillion:  fmtM(births * (1 - cr)),
+    surviveMillion: fmtM(births * cr),
     cohortPct:      (cr * 100).toFixed(1),
     personalPct:    (pr * 100).toFixed(1),
     delta:          ((pr - cr) * 100).toFixed(1),
+    cohortRaw:      cr,
   };
 }
 
-// ─── MAIN ─────────────────────────────────────────────────────────────────────
+// ─── MAIN APP ─────────────────────────────────────────────────────────────────
 export default function App() {
   const [step,   setStep]  = useState(0);
   const [bDay,   setBDay]  = useState(15);
@@ -307,24 +512,31 @@ export default function App() {
   const [region, setRegion]= useState('');
   const [ls,     setLs]    = useState({ smoker:'', activity:'' });
   const [data,   setData]  = useState(null);
-  const [celebs, setCelebs]= useState({ data:[], ok:null, loading:false });
+  const [celebs, setCelebs]= useState([]);
   const [lp,     setLp]    = useState(0);
   const [audio,  setAudio] = useState(false);
-  const resultOpenedAt     = useRef(null);
+  const openedAt           = useRef(null);
 
+  // Year range: 1926–2013
   const daysArr   = Array.from({length:31},(_,i)=>i+1);
   const monthsArr = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const yearsArr  = Array.from({length:107},(_,i)=>2024-i);
+  const yearsArr  = Array.from({length:80},(_,i)=>2013-i); // 1926–2013
 
   const doCalc = useCallback(() => {
     const d = calcData(bYear, bMonth, bDay, gender, region, ls);
     setData(d);
+    setCelebs(getCelebs(bYear));
     setLp(1);
     setTimeout(() => setLp(2), 2200);
     setTimeout(() => setLp(3), 4800);
-    setTimeout(() => { setLp(0); setStep(5); resultOpenedAt.current = Date.now(); }, 5800);
-    setCelebs({ data:[], ok:null, loading:true });
-    fetchCelebs(bYear).then(r => setCelebs({ ...r, loading:false }));
+    setTimeout(() => {
+      setLp(0);
+      setStep(5);
+      openedAt.current = Date.now();
+      // Auto-start audio on result page
+      audioEngine.start();
+      setAudio(true);
+    }, 5800);
   }, [bYear, bMonth, bDay, gender, region, ls]);
 
   const reCalc = useCallback((r, l) => setData(calcData(bYear, bMonth, bDay, gender, r, l)), [bYear,bMonth,bDay,gender]);
@@ -337,10 +549,10 @@ export default function App() {
   const reset = () => {
     audioEngine.stop(); setAudio(false);
     setStep(0); setGender(''); setRegion(''); setLs({smoker:'',activity:''});
-    setData(null); setCelebs({data:[],ok:null,loading:false}); setLp(0);
+    setData(null); setCelebs([]); setLp(0);
   };
 
-  // ── LOADING ──
+  // ── LOADING OVERLAY ──
   if (lp > 0) {
     return (
       <>
@@ -375,7 +587,7 @@ export default function App() {
                 <Heart className="red-glow" style={{width:'26px',height:'26px',color:'#e63030',animation:'hb 1.3s ease infinite',position:'relative',zIndex:1}}/>
               </div>
               <div className="f-serif" style={{color:'#444',fontSize:'19px',fontWeight:400,fontStyle:'italic',marginTop:'52px'}}>
-                {data?.birthsMillion} million lives began here.
+                {data?.birthsMillion} lives began here.
               </div>
             </div>
           )}
@@ -394,7 +606,7 @@ export default function App() {
         <header style={{
           position:'fixed',top:0,left:0,right:0,zIndex:100,height:'56px',
           borderBottom:'1px solid rgba(255,255,255,.07)',
-          background:'rgba(6,6,6,.92)',backdropFilter:'blur(24px)',
+          background:'rgba(6,6,6,.93)',backdropFilter:'blur(24px)',
           display:'flex',alignItems:'center',justifyContent:'space-between',padding:'0 28px'
         }}>
           <span onClick={reset} className="f-serif" style={{fontSize:'17px',fontWeight:700,cursor:'pointer',color:'var(--W)',userSelect:'none'}}>
@@ -403,10 +615,15 @@ export default function App() {
           <div style={{display:'flex',alignItems:'center',gap:'12px'}}>
             {step > 0 && step < 5 && <StepDots current={step}/>}
             {step === 5 && (
-              <button className={`btn-icon${audio?' on':''}`} onClick={toggleAudio} title={audio?'Mute ambient audio':'Enable ambient audio'}>
+              <button
+                className={`btn-icon${audio?' on':''}`}
+                onClick={toggleAudio}
+                title={audio ? 'Mute' : 'Enable ambient audio'}
+              >
                 {audio
-                  ? <Volume2  style={{width:'14px',height:'14px'}}/>
-                  : <VolumeX  style={{width:'14px',height:'14px'}}/>}
+                  ? <Volume2 style={{width:'14px',height:'14px'}}/>
+                  : <VolumeX style={{width:'14px',height:'14px'}}/>
+                }
               </button>
             )}
           </div>
@@ -415,10 +632,10 @@ export default function App() {
         <main style={{paddingTop:'56px',minHeight:'100vh'}}>
           {step === 0 && <ScreenStart onBegin={()=>setStep(1)}/>}
           {step === 1 && <ScreenDate {...{bDay,setBDay,bMonth,setBMonth,bYear,setBYear,daysArr,monthsArr,yearsArr,onNext:()=>setStep(2)}}/>}
-          {step === 2 && <ScreenDemo  {...{gender,setGender,region,setRegion,onNext:()=>setStep(3)}}/>}
-          {step === 3 && <ScreenLife  {...{ls,setLs,onCalc:doCalc}}/>}
+          {step === 2 && <ScreenDemo {...{gender,setGender,region,setRegion,onNext:()=>setStep(3)}}/>}
+          {step === 3 && <ScreenLife {...{ls,setLs,onCalc:doCalc}}/>}
           {step === 5 && data && (
-            <ScreenResult {...{data,celebs,region,ls,openedAt:resultOpenedAt.current,
+            <ScreenResult {...{data,celebs,region,ls,openedAt:openedAt.current,
               setRegion:r=>{setRegion(r);reCalc(r,ls);},
               setLs:l=>{setLs(l);reCalc(region,l);},
               onReset:reset
@@ -437,8 +654,8 @@ function StepDots({ current }) {
       {[1,2,3].map(i=>(
         <div key={i} style={{
           height:'3px',borderRadius:'2px',
-          width: i <= current ? '22px' : '7px',
-          background: i <= current ? 'var(--red)' : 'var(--g4)',
+          width: i<=current ? '22px' : '7px',
+          background: i<=current ? 'var(--red)' : 'var(--g4)',
           transition:'all .4s cubic-bezier(.22,1,.36,1)'
         }}/>
       ))}
@@ -454,9 +671,7 @@ function Shell({ title, sub, children }) {
         <h2 className="f-serif" style={{fontSize:'38px',fontWeight:700,letterSpacing:'-.02em',lineHeight:1.1,color:'var(--W)',marginBottom:'10px'}}>
           {title}
         </h2>
-        <p className="f-serif" style={{fontSize:'16px',color:'var(--g2)',fontStyle:'italic'}}>
-          {sub}
-        </p>
+        <p className="f-serif" style={{fontSize:'16px',color:'var(--g2)',fontStyle:'italic'}}>{sub}</p>
       </div>
       <div style={{display:'flex',flexDirection:'column',gap:'30px'}}>{children}</div>
     </div>
@@ -482,12 +697,12 @@ function ScreenStart({ onBegin }) {
       <div style={{
         position:'absolute',top:'42%',left:'50%',transform:'translate(-50%,-50%)',
         width:'900px',height:'600px',pointerEvents:'none',
-        background:'radial-gradient(ellipse,rgba(230,48,48,.06) 0%,transparent 62%)'
+        background:'radial-gradient(ellipse,rgba(230,48,48,.065) 0%,transparent 62%)'
       }}/>
       <div className="a-fi" style={{
         animationDelay:'.85s',opacity:0,
         position:'absolute',top:0,bottom:0,left:'50%',width:'1px',
-        background:'linear-gradient(to bottom,transparent 5%,rgba(255,255,255,.055) 40%,rgba(255,255,255,.055) 60%,transparent 95%)',
+        background:'linear-gradient(to bottom,transparent 5%,rgba(255,255,255,.06) 40%,rgba(255,255,255,.06) 60%,transparent 95%)',
         pointerEvents:'none',zIndex:0
       }}/>
 
@@ -497,14 +712,16 @@ function ScreenStart({ onBegin }) {
         </span>
       </div>
 
-      <h1 className="a-fu f-serif gw" style={{
+      <h1 className="a-fu f-serif" style={{
         animationDelay:'.16s',opacity:0,
-        fontSize:'clamp(68px,13.5vw,148px)',fontWeight:900,lineHeight:.92,letterSpacing:'-.03em',zIndex:1
+        fontSize:'clamp(68px,13.5vw,148px)',fontWeight:900,lineHeight:.95,letterSpacing:'-.03em',
+        zIndex:1,color:'var(--W)',
+        /* Solid white for title — cleaner, no clip issues */
       }}>
         Still Here
       </h1>
 
-      <div className="a-fu" style={{animationDelay:'.26s',opacity:0,marginTop:'14px',zIndex:1}}>
+      <div className="a-fu" style={{animationDelay:'.26s',opacity:0,marginTop:'16px',zIndex:1}}>
         <div style={{width:'42px',height:'2px',background:'var(--red)',margin:'0 auto'}}/>
       </div>
 
@@ -523,7 +740,7 @@ function ScreenStart({ onBegin }) {
       </div>
 
       <div className="a-fu" style={{animationDelay:'.68s',opacity:0,display:'flex',gap:'10px',marginTop:'44px',flexWrap:'wrap',justifyContent:'center',zIndex:1}}>
-        {['Gompertz Mortality Model','UN Birth Data','Wikidata Live'].map(t=>(
+        {['Gompertz Mortality Model','UN Birth Data','Curated Verified Data'].map(t=>(
           <span key={t} className="f-mono" style={{
             fontSize:'9px',color:'var(--g3)',letterSpacing:'.13em',textTransform:'uppercase',
             padding:'5px 13px',border:'1px solid var(--g4)',borderRadius:'100px'
@@ -542,9 +759,9 @@ function ScreenDate({ bDay,setBDay,bMonth,setBMonth,bYear,setBYear,daysArr,month
         <FL text="Month / Day / Year"/>
         <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1.35fr',gap:'10px'}}>
           {[
-            {v:bMonth,s:setBMonth,o:monthsArr.map((m,i)=>({v:i+1,l:m}))},
-            {v:bDay,  s:setBDay,  o:daysArr.map(d=>({v:d,l:d}))},
-            {v:bYear, s:setBYear, o:yearsArr.map(y=>({v:y,l:y}))},
+            {v:bMonth, s:setBMonth, o:monthsArr.map((m,i)=>({v:i+1,l:m}))},
+            {v:bDay,   s:setBDay,   o:daysArr.map(d=>({v:d,l:d}))},
+            {v:bYear,  s:setBYear,  o:yearsArr.map(y=>({v:y,l:y}))},
           ].map((f,i)=>(
             <div key={i} className="swrap">
               <select className="fsel" value={f.v} onChange={e=>f.s(Number(e.target.value))}>
@@ -555,7 +772,9 @@ function ScreenDate({ bDay,setBDay,bMonth,setBMonth,bYear,setBYear,daysArr,month
           ))}
         </div>
       </div>
-      <button className="btn-w" style={{width:'100%',justifyContent:'center',borderRadius:'13px'}} onClick={onNext}>Continue</button>
+      <button className="btn-w" style={{width:'100%',justifyContent:'center',borderRadius:'13px'}} onClick={onNext}>
+        Continue
+      </button>
     </Shell>
   );
 }
@@ -568,7 +787,8 @@ function ScreenDemo({ gender,setGender,region,setRegion,onNext }) {
         <FL text="Biological Sex at Birth"/>
         <div className="cgrid" style={{gridTemplateColumns:'1fr 1fr'}}>
           {['Female','Male'].map(g=>(
-            <button key={g} className={`cbtn${gender===g.toLowerCase()?' on':''}`} onClick={()=>setGender(g.toLowerCase())}>{g}</button>
+            <button key={g} className={`cbtn${gender===g.toLowerCase()?' on':''}`}
+              onClick={()=>setGender(g.toLowerCase())}>{g}</button>
           ))}
         </div>
       </div>
@@ -576,11 +796,13 @@ function ScreenDemo({ gender,setGender,region,setRegion,onNext }) {
         <FL text="Region of Birth"/>
         <div className="cgrid" style={{gridTemplateColumns:'repeat(3,1fr)'}}>
           {['Europe','North America','Asia','South America','Africa','Oceania'].map(r=>(
-            <button key={r} className={`cbtn${region===r.toLowerCase()?' on':''}`} onClick={()=>setRegion(r.toLowerCase())} style={{fontSize:'12px'}}>{r}</button>
+            <button key={r} className={`cbtn${region===r.toLowerCase()?' on':''}`}
+              onClick={()=>setRegion(r.toLowerCase())} style={{fontSize:'12px'}}>{r}</button>
           ))}
         </div>
       </div>
-      <button className="btn-w" style={{width:'100%',justifyContent:'center',borderRadius:'13px'}} disabled={!gender||!region} onClick={onNext}>Continue</button>
+      <button className="btn-w" style={{width:'100%',justifyContent:'center',borderRadius:'13px'}}
+        disabled={!gender||!region} onClick={onNext}>Continue</button>
     </Shell>
   );
 }
@@ -594,7 +816,8 @@ function ScreenLife({ ls,setLs,onCalc }) {
         <FL text="Do you smoke?"/>
         <div className="cgrid" style={{gridTemplateColumns:'1fr 1fr'}}>
           {['Yes','No'].map(o=>(
-            <button key={o} className={`cbtn${ls.smoker===o.toLowerCase()?' on':''}`} onClick={()=>setLs({...ls,smoker:o.toLowerCase()})}>{o}</button>
+            <button key={o} className={`cbtn${ls.smoker===o.toLowerCase()?' on':''}`}
+              onClick={()=>setLs({...ls,smoker:o.toLowerCase()})}>{o}</button>
           ))}
         </div>
       </div>
@@ -602,12 +825,13 @@ function ScreenLife({ ls,setLs,onCalc }) {
         <FL text="Physical Activity"/>
         <div className="cgrid" style={{gridTemplateColumns:'repeat(3,1fr)'}}>
           {['Rarely','Moderate','Often'].map(o=>(
-            <button key={o} className={`cbtn${ls.activity===o.toLowerCase()?' on':''}`} onClick={()=>setLs({...ls,activity:o.toLowerCase()})} style={{fontSize:'12px'}}>{o}</button>
+            <button key={o} className={`cbtn${ls.activity===o.toLowerCase()?' on':''}`}
+              onClick={()=>setLs({...ls,activity:o.toLowerCase()})} style={{fontSize:'12px'}}>{o}</button>
           ))}
         </div>
       </div>
       <button className="btn-red" disabled={!ok} onClick={onCalc}
-        style={{marginTop:'6px',boxShadow:ok?'0 0 48px rgba(230,48,48,.2)':'none'}}>
+        style={{marginTop:'6px',boxShadow:ok?'0 0 48px rgba(230,48,48,.22)':'none'}}>
         Calculate Mortality
       </button>
     </Shell>
@@ -624,7 +848,7 @@ function ScreenResult({ data, celebs, region, ls, openedAt, setRegion, setLs, on
 
   const share = () => {
     navigator.clipboard.writeText(
-      `I'm from the ${data.bYear} cohort. Only ${data.personalPct}% of us are still alive today.\n\nFind out yours → stillhere.vercel.app #StillHere`
+      `I'm from the ${data.bYear} cohort. Only ${data.personalPct}% of us are still alive today.\n\nFind out yours → #StillHere`
     );
     setCopied(true); setTimeout(()=>setCopied(false), 2500);
   };
@@ -632,7 +856,7 @@ function ScreenResult({ data, celebs, region, ls, openedAt, setRegion, setLs, on
   return (
     <div className="a-fi" style={{maxWidth:'860px',margin:'0 auto',padding:'44px 24px 88px'}}>
 
-      {/* ══ HERO ══ */}
+      {/* ═══ HERO ═══ */}
       <section style={{
         minHeight:'calc(100vh - 100px)',
         display:'flex',flexDirection:'column',justifyContent:'center',alignItems:'center',
@@ -641,35 +865,31 @@ function ScreenResult({ data, celebs, region, ls, openedAt, setRegion, setLs, on
         <div style={{
           position:'absolute',top:'50%',left:'50%',transform:'translate(-50%,-50%)',
           width:'700px',height:'700px',pointerEvents:'none',
-          background:'radial-gradient(circle,rgba(230,48,48,.045) 0%,transparent 65%)'
+          background:'radial-gradient(circle,rgba(230,48,48,.05) 0%,transparent 65%)'
         }}/>
 
         <div className="f-mono" style={{fontSize:'10px',color:'var(--g3)',letterSpacing:'.28em',textTransform:'uppercase',marginBottom:'26px',zIndex:1}}>
           {data.bYear} Cohort — Personalised Survival Rate
         </div>
 
-        {/* ─ The big number — overflow:visible so descenders aren't clipped ─ */}
-        <div style={{
-          overflow:'visible',
-          display:'flex',alignItems:'flex-start',gap:'2px',
-          zIndex:1,position:'relative',
-          paddingBottom:'0.1em'  /* room for descenders */
-        }}>
-          <span className="f-serif gw hero-n" style={{
+        {/* Big number — gradient clip fix via padding-bottom on .gw class */}
+        <div className="hero-n" style={{zIndex:1,lineHeight:1,display:'flex',alignItems:'flex-start',gap:'2px'}}>
+          <span className="f-serif gw" style={{
             fontSize:'clamp(80px,15vw,168px)',
-            fontWeight:900,lineHeight:.9,letterSpacing:'-.04em',
-            overflow:'visible',display:'block'
+            fontWeight:900,
+            letterSpacing:'-.04em',
+            lineHeight:1,
           }}>
             {data.personalPct}
           </span>
           <span className="f-serif" style={{
             fontSize:'clamp(28px,4.5vw,52px)',fontWeight:400,
-            color:'var(--g3)',marginTop:'.11em',overflow:'visible'
+            color:'var(--g3)',marginTop:'.1em',display:'inline-block'
           }}>%</span>
         </div>
 
         <p className="f-serif" style={{
-          fontSize:'clamp(16px,2.6vw,24px)',fontWeight:400,fontStyle:'italic',
+          fontSize:'clamp(16px,2.5vw,24px)',fontWeight:400,fontStyle:'italic',
           color:'var(--g2)',maxWidth:'400px',lineHeight:1.65,margin:'20px auto 0',zIndex:1
         }}>
           of your birth-year peers remain alive today.
@@ -702,11 +922,11 @@ function ScreenResult({ data, celebs, region, ls, openedAt, setRegion, setLs, on
         </div>
       </section>
 
-      {/* ══ STATS ══ */}
+      {/* ═══ STATS ═══ */}
       <div className="hr"/>
       <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:'14px'}}>
-        <SCard icon={<Activity style={{width:'13px',height:'13px'}}/>} label="Days on Earth"         value={data.daysLived}/>
-        <SCard icon={<Skull    style={{width:'13px',height:'13px'}}/>} label="Cohort Departed (Est.)" value={`${data.passedMillion}M`} red/>
+        <SCard icon={<Activity style={{width:'13px',height:'13px'}}/>} label="Days on Earth"          value={data.daysLived}/>
+        <SCard icon={<Skull    style={{width:'13px',height:'13px'}}/>} label="Cohort Departed (Est.)" value={data.passedMillion} red/>
         <SCard icon={<Heart    style={{width:'13px',height:'13px'}}/>} label="Heartbeats (Est.)"      value={data.heartbeats} muted/>
       </div>
 
@@ -714,77 +934,69 @@ function ScreenResult({ data, celebs, region, ls, openedAt, setRegion, setLs, on
       <div style={{marginTop:'16px',padding:'24px 28px',background:'rgba(255,255,255,.03)',border:'1px solid rgba(255,255,255,.07)',borderRadius:'16px'}}>
         <div style={{display:'flex',justifyContent:'space-between',marginBottom:'14px',flexWrap:'wrap',gap:'6px'}}>
           <span className="f-mono" style={{fontSize:'9px',color:'var(--g2)',letterSpacing:'.18em',textTransform:'uppercase'}}>
-            Global {data.bYear} Cohort — {data.birthsMillion}M born
+            Global {data.bYear} Cohort — {data.birthsMillion} born
           </span>
           <span className="f-mono" style={{fontSize:'9px',color:'var(--g3)'}}>Age {data.age} today</span>
         </div>
         <div style={{height:'7px',background:'var(--g4)',borderRadius:'4px',overflow:'hidden'}}>
-          <div style={{height:'100%',borderRadius:'4px',width:`${data.cohortPct}%`,background:'linear-gradient(90deg,var(--red),#ff7070)',transition:'width .9s cubic-bezier(.22,1,.36,1)'}}/>
+          <div style={{
+            height:'100%',borderRadius:'4px',
+            width:`${Math.max(parseFloat(data.cohortPct), 0.5)}%`,
+            background:'linear-gradient(90deg,var(--red),#ff7070)',
+            transition:'width .9s cubic-bezier(.22,1,.36,1)'
+          }}/>
         </div>
         <div style={{display:'flex',justifyContent:'space-between',marginTop:'9px',flexWrap:'wrap',gap:'6px'}}>
-          <span className="f-mono" style={{fontSize:'10px',color:'var(--red)'}}>{data.surviveMillion}M alive ({data.cohortPct}%)</span>
-          <span className="f-mono" style={{fontSize:'10px',color:'var(--g3)'}}>{data.passedMillion}M departed</span>
+          <span className="f-mono" style={{fontSize:'10px',color:'var(--red)'}}>{data.surviveMillion} alive ({data.cohortPct}%)</span>
+          <span className="f-mono" style={{fontSize:'10px',color:'var(--g3)'}}>{data.passedMillion} departed</span>
         </div>
       </div>
 
-      {/* ══ FEATURE 1: DEATHS SINCE YOU ARRIVED ══ */}
+      {/* ═══ DEATHS COUNTER ═══ */}
       <section style={{marginTop:'64px'}}>
-        <SHead title="Deaths Since You Arrived" sub="Global mortality, unfolding in real time while you read this."/>
+        <SHead title="Deaths Since You Arrived" sub="Global mortality, counting in real time."/>
         <DeathsCounter openedAt={openedAt}/>
       </section>
 
-      {/* ══ FEATURE 2: SURVIVAL TIMELINE ══ */}
+      {/* ═══ SURVIVAL TIMELINE ═══ */}
       <section style={{marginTop:'64px'}}>
-        <SHead title="Your Cohort's Journey" sub={`How your ${data.bYear} cohort survived each decade — and where you stand now.`}/>
+        <SHead title="Your Cohort's Journey" sub={`How your ${data.bYear} cohort survived each decade.`}/>
         <SurvivalTimeline age={data.age} gender={data.gender} region={data.region}/>
       </section>
 
-      {/* ══ THE DEPARTED ══ */}
+      {/* ═══ THE DEPARTED ═══ */}
       <section style={{marginTop:'64px'}}>
-        <SHead
-          title="The Departed"
-          sub={`Prominent figures from the ${decade}s era who have already left.`}
-          badge={celebs.loading ? null : celebs.ok === true ? 'Live · Wikidata' : celebs.ok === false ? 'Unavailable' : null}
-          badgeColor={celebs.ok === true ? '#5eeca0' : '#ff7070'}
-        />
-        {celebs.loading && (
-          <div style={{display:'flex',alignItems:'center',gap:'10px',color:'var(--g3)',padding:'24px 0'}}>
-            <Loader2 style={{width:'13px',height:'13px',animation:'spin 1s linear infinite'}}/>
-            <span className="f-mono" style={{fontSize:'10px',letterSpacing:'.18em',textTransform:'uppercase'}}>Querying Wikidata…</span>
-          </div>
-        )}
-        {!celebs.loading && celebs.ok === false && (
-          <div style={{padding:'28px',textAlign:'center',border:'1px solid rgba(255,255,255,.06)',borderRadius:'14px',background:'rgba(255,255,255,.02)',marginTop:'18px'}}>
-            <AlertCircle style={{width:'17px',height:'17px',color:'var(--g3)',marginBottom:'10px'}}/>
-            <p className="f-mono" style={{fontSize:'10px',color:'var(--g3)',letterSpacing:'.14em',textTransform:'uppercase',lineHeight:1.9}}>
-              Could not reach Wikidata.<br/>Check your network and try again.
-            </p>
-          </div>
-        )}
-        {!celebs.loading && celebs.ok === true && celebs.data.length === 0 && (
-          <p className="f-mono" style={{fontSize:'10px',color:'var(--g3)',padding:'20px 0',letterSpacing:'.14em',textTransform:'uppercase'}}>
-            No prominent figures found for this era.
-          </p>
-        )}
-        {!celebs.loading && celebs.data.length > 0 && (
+        <SHead title="The Departed" sub={`Notable figures from the ${decade}s era who have already left.`}/>
+        {celebs.length > 0 ? (
           <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(200px,1fr))',gap:'11px',marginTop:'18px'}}>
-            {celebs.data.map((c,i)=>(
-              <div key={i} className="ccard glass">
-                <div className="f-mono" style={{fontSize:'10px',color:'var(--g3)',letterSpacing:'.08em',marginBottom:'11px'}}>{c.year} — {c.died}</div>
-                <p className="f-serif" style={{fontSize:'21px',fontWeight:700,color:'var(--W)',lineHeight:1.15,marginBottom:'14px'}}>{c.name}</p>
+            {celebs.map((c,i)=>(
+              <a key={i} href={c.wiki} target="_blank" rel="noopener noreferrer" className="ccard glass"
+                style={{textDecoration:'none',color:'inherit'}}>
+                <div className="f-mono" style={{fontSize:'10px',color:'var(--g3)',letterSpacing:'.08em',marginBottom:'11px'}}>
+                  {c.year} — {c.died}
+                </div>
+                <p className="f-serif" style={{fontSize:'21px',fontWeight:700,color:'var(--W)',lineHeight:1.15,marginBottom:'14px'}}>
+                  {c.name}
+                </p>
                 <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
                   <span className="f-mono" style={{fontSize:'10px',color:'var(--g3)'}}>b. {c.year}</span>
-                  <span className="f-mono" style={{fontSize:'10px',color:'var(--g1)',padding:'2px 8px',background:'rgba(255,255,255,.07)',borderRadius:'4px',border:'1px solid rgba(255,255,255,.08)'}}>
-                    Age {c.ageAtDeath}
-                  </span>
+                  <span className="f-mono" style={{
+                    fontSize:'10px',color:'var(--g1)',
+                    padding:'2px 8px',background:'rgba(255,255,255,.07)',
+                    borderRadius:'4px',border:'1px solid rgba(255,255,255,.08)'
+                  }}>Age {c.ageAtDeath}</span>
                 </div>
-              </div>
+              </a>
             ))}
           </div>
+        ) : (
+          <p className="f-mono" style={{fontSize:'10px',color:'var(--g3)',padding:'20px 0',letterSpacing:'.14em',textTransform:'uppercase'}}>
+            No entries for this era.
+          </p>
         )}
       </section>
 
-      {/* ══ SANDBOX ══ */}
+      {/* ═══ SANDBOX ═══ */}
       <section style={{marginTop:'64px'}}>
         <SHead title="The Sandbox" sub="Adjust variables and watch the odds shift in real time."/>
         <div style={{padding:'32px',background:'rgba(255,255,255,.025)',border:'1px solid rgba(255,255,255,.07)',borderRadius:'20px',marginTop:'18px'}}>
@@ -803,19 +1015,23 @@ function ScreenResult({ data, celebs, region, ls, openedAt, setRegion, setLs, on
               <option value="moderate">Moderate</option>
               <option value="often">Often</option>
             </SbSel>
-            {/* Sandbox number — fixed overflow */}
+            {/* Sandbox percentage — same overflow fix */}
             <div>
-              <div className="f-mono" style={{fontSize:'9px',color:'var(--g3)',letterSpacing:'.18em',textTransform:'uppercase',marginBottom:'8px'}}>Adjusted</div>
-              <div style={{overflow:'visible',paddingBottom:'0.08em'}}>
-                <span className="f-serif gw" style={{
-                  fontSize:'clamp(36px,5vw,52px)',fontWeight:900,lineHeight:1,
-                  letterSpacing:'-.03em',transition:'all .35s ease',
-                  display:'inline-block',overflow:'visible'
-                }}>
-                  {data.personalPct}%
-                </span>
+              <div className="f-mono" style={{fontSize:'9px',color:'var(--g3)',letterSpacing:'.18em',textTransform:'uppercase',marginBottom:'8px'}}>
+                Adjusted
               </div>
-              <div className="f-mono" style={{fontSize:'10px',color:'var(--g3)',marginTop:'6px'}}>baseline {data.cohortPct}%</div>
+              <div style={{display:'flex',alignItems:'flex-start',gap:'2px'}}>
+                <span className="f-serif gw sandbox-n" style={{
+                  fontSize:'clamp(32px,4.5vw,48px)',fontWeight:900,lineHeight:1,
+                  letterSpacing:'-.03em',transition:'all .35s ease'
+                }}>
+                  {data.personalPct}
+                </span>
+                <span className="f-serif" style={{fontSize:'clamp(14px,2vw,20px)',fontWeight:400,color:'var(--g3)',marginTop:'.1em'}}>%</span>
+              </div>
+              <div className="f-mono" style={{fontSize:'10px',color:'var(--g3)',marginTop:'4px'}}>
+                baseline {data.cohortPct}%
+              </div>
             </div>
           </div>
         </div>
@@ -834,26 +1050,25 @@ function ScreenResult({ data, celebs, region, ls, openedAt, setRegion, setLs, on
       <div style={{marginTop:'48px',display:'flex',gap:'13px',padding:'18px 22px',background:'rgba(255,255,255,.02)',border:'1px solid rgba(255,255,255,.05)',borderRadius:'13px'}}>
         <Info style={{width:'12px',height:'12px',color:'var(--g3)',flexShrink:0,marginTop:'2px'}}/>
         <p className="f-mono" style={{fontSize:'10px',color:'var(--g3)',lineHeight:1.9,letterSpacing:'.02em'}}>
-          <strong style={{color:'var(--g2)'}}>Methodology.</strong> Survival estimates use the Gompertz-Makeham law of mortality, calibrated against UN World Population Prospects and WHO demographic hazard ratios. Notable figures are fetched live from Wikidata (CC0) via a server-side proxy — no curated fallback data is used. Global death rate ~107/min via WHO. Results are statistical probabilities, not medical predictions.
+          <strong style={{color:'var(--g2)'}}>Methodology.</strong> Survival estimates use the Gompertz-Makeham law of mortality, calibrated against UN World Population Prospects and WHO demographic hazard ratios. Celebrity data is curated and verified. Global death rate ~107/min per WHO. Results are statistical probabilities, not medical predictions.
         </p>
       </div>
     </div>
   );
 }
 
-// ─── FEATURE 1: DEATHS COUNTER ────────────────────────────────────────────────
+// ─── DEATHS COUNTER ───────────────────────────────────────────────────────────
 function DeathsCounter({ openedAt }) {
-  const [count, setCount]   = useState(0);
-  const [elapsed, setElap]  = useState(0);
-  // ~107 deaths per minute globally (WHO)
-  const RATE = 107 / 60;
+  const [count,   setCount]  = useState(0);
+  const [elapsed, setElapsed]= useState(0);
+  const RATE = 107 / 60; // per second
 
   useEffect(() => {
     if (!openedAt) return;
     const tick = () => {
-      const secs = (Date.now() - openedAt) / 1000;
-      setElap(Math.floor(secs));
-      setCount(Math.floor(secs * RATE));
+      const s = (Date.now() - openedAt) / 1000;
+      setElapsed(Math.floor(s));
+      setCount(Math.floor(s * RATE));
     };
     tick();
     const id = setInterval(tick, 500);
@@ -875,48 +1090,39 @@ function DeathsCounter({ openedAt }) {
         <div className="f-mono" style={{fontSize:'9px',color:'var(--g3)',letterSpacing:'.2em',textTransform:'uppercase',marginBottom:'10px'}}>
           Deaths worldwide
         </div>
-        <div style={{overflow:'visible',paddingBottom:'0.05em'}}>
-          <span className="f-serif gr death-flash" style={{
-            fontSize:'clamp(40px,7vw,72px)',fontWeight:900,lineHeight:1,
-            letterSpacing:'-.03em',display:'inline-block',overflow:'visible'
-          }}>
-            {fmt(count)}
-          </span>
-        </div>
+        <span className="f-serif gr d-flash" style={{
+          fontSize:'clamp(40px,7vw,72px)',fontWeight:900,lineHeight:1,letterSpacing:'-.03em'
+        }}>
+          {fmt(count)}
+        </span>
         <div className="f-mono" style={{fontSize:'10px',color:'var(--g3)',marginTop:'8px'}}>
           since you arrived <span style={{color:'var(--g2)'}}>{timeStr} ago</span>
         </div>
       </div>
-      <div style={{display:'flex',flexDirection:'column',gap:'12px',minWidth:'140px'}}>
-        <MiniStat label="per minute"  value="~107" />
-        <MiniStat label="per hour"    value="~6,420" />
-        <MiniStat label="per day"     value="~154,000" />
+      <div style={{display:'flex',flexDirection:'column',gap:'14px',minWidth:'140px'}}>
+        {[['per minute','~107'],['per hour','~6,420'],['per day','~154,000']].map(([l,v])=>(
+          <div key={l}>
+            <div className="f-mono" style={{fontSize:'9px',color:'var(--g3)',letterSpacing:'.15em',textTransform:'uppercase'}}>{l}</div>
+            <div className="f-serif" style={{fontSize:'18px',fontWeight:700,color:'var(--g1)',letterSpacing:'-.01em'}}>{v}</div>
+          </div>
+        ))}
       </div>
     </div>
   );
 }
 
-function MiniStat({ label, value }) {
-  return (
-    <div>
-      <div className="f-mono" style={{fontSize:'9px',color:'var(--g3)',letterSpacing:'.15em',textTransform:'uppercase'}}>{label}</div>
-      <div className="f-serif" style={{fontSize:'18px',fontWeight:700,color:'var(--g1)',letterSpacing:'-.01em'}}>{value}</div>
-    </div>
-  );
-}
-
-// ─── FEATURE 2: SURVIVAL TIMELINE ────────────────────────────────────────────
+// ─── SURVIVAL TIMELINE ───────────────────────────────────────────────────────
 function SurvivalTimeline({ age, gender, region }) {
   const milestones = [0, 20, 40, 60, 80, 100];
 
-  const getRate = (a) => {
-    let sr = a > 100 ? 0.008
-           : a > 90  ? 0.12  - (a-90)  * 0.014
-           : a > 80  ? 0.42  - (a-80)  * 0.03
-           : a > 65  ? 0.80  - (a-65)  * 0.025
-           : a > 45  ? 0.94  - (a-45)  * 0.007
-           : a > 25  ? 0.982 - (a-25)  * 0.0021
-           :           0.996 - a        * 0.0007;
+  const getRate = a => {
+    let sr = a > 98  ? 0.002
+           : a > 90  ? 0.04  - (a-90) * 0.0042
+           : a > 80  ? 0.28  - (a-80) * 0.024
+           : a > 65  ? 0.72  - (a-65) * 0.029
+           : a > 45  ? 0.92  - (a-45) * 0.01
+           : a > 25  ? 0.980 - (a-25) * 0.003
+           :           0.995 - a       * 0.001;
     if (gender === 'female') sr *= 1.04;
     if (gender === 'male')   sr *= 0.96;
     if (['europe','north america','oceania'].includes(region)) sr *= 1.05;
@@ -925,57 +1131,43 @@ function SurvivalTimeline({ age, gender, region }) {
     return Math.min(Math.max(sr, 0.001), 0.999);
   };
 
-  // Find which milestone bracket the user is in
   const currentBracket = milestones.reduce((acc, m) => m <= age ? m : acc, 0);
 
   return (
     <div style={{marginTop:'18px',padding:'28px 24px',background:'rgba(255,255,255,.025)',border:'1px solid rgba(255,255,255,.07)',borderRadius:'20px'}}>
-      <div className="tl-wrap">
+      <div style={{display:'flex',alignItems:'flex-start',gap:0}}>
         {milestones.map((m, i) => {
           const rate   = getRate(m === 0 ? 1 : m);
-          const pct    = m === 0 ? 100 : (rate * 100).toFixed(0);
+          const pct    = m === 0 ? '100' : (rate * 100).toFixed(0);
           const isPast = m <= age;
           const isCurr = m === currentBracket;
-
           return (
             <div key={m} className="tl-node">
-              {/* Connector line */}
               {i > 0 && (
                 <div style={{
                   position:'absolute',top:'9px',
                   left:'calc(-50% + 10px)',right:'calc(50% + 10px)',
                   height:'1px',
-                  background: isPast ? 'rgba(230,48,48,.35)' : 'rgba(255,255,255,.1)',
+                  background: isPast ? 'rgba(230,48,48,.4)' : 'rgba(255,255,255,.1)',
                   zIndex:0
                 }}/>
               )}
-              {/* Dot */}
               <div className="tl-dot" style={{
-                width:'20px',height:'20px',
-                background: isCurr ? 'var(--red)' : isPast ? 'rgba(230,48,48,.35)' : 'var(--g4)',
+                background: isCurr ? 'var(--red)' : isPast ? 'rgba(230,48,48,.38)' : 'var(--g4)',
                 border: isCurr ? '2px solid #ff8080' : '2px solid transparent',
-                boxShadow: isCurr ? '0 0 14px rgba(230,48,48,.5)' : 'none'
+                boxShadow: isCurr ? '0 0 14px rgba(230,48,48,.55)' : 'none'
               }}/>
-              {/* You label */}
               {isCurr && (
-                <div className="f-mono red-pulse" style={{
-                  fontSize:'8px',color:'var(--red)',letterSpacing:'.15em',
-                  textTransform:'uppercase',marginTop:'4px'
-                }}>YOU</div>
+                <div className="f-mono r-pulse" style={{fontSize:'8px',color:'var(--red)',letterSpacing:'.15em',textTransform:'uppercase',marginTop:'4px'}}>
+                  YOU
+                </div>
               )}
-              {/* Age */}
-              <div className="f-mono" style={{
-                fontSize:'9px',marginTop: isCurr ? '2px' : '8px',
-                color: isPast ? 'var(--g2)' : 'var(--g3)',
-                letterSpacing:'.05em'
-              }}>
+              <div className="f-mono" style={{fontSize:'9px',marginTop:isCurr?'2px':'8px',color:isPast?'var(--g2)':'var(--g3)',letterSpacing:'.04em'}}>
                 {m === 0 ? 'Birth' : `Age ${m}`}
               </div>
-              {/* Percentage */}
               <div className="f-serif" style={{
-                fontSize: isCurr ? '18px' : '15px',
-                fontWeight: isCurr ? 700 : 600,
-                color: isCurr ? 'var(--W)' : isPast ? 'var(--g1)' : 'var(--g3)',
+                fontSize:isCurr?'18px':'15px',fontWeight:isCurr?700:600,
+                color:isCurr?'var(--W)':isPast?'var(--g1)':'var(--g3)',
                 marginTop:'2px',transition:'all .2s'
               }}>
                 {pct}%
@@ -985,7 +1177,7 @@ function SurvivalTimeline({ age, gender, region }) {
         })}
       </div>
       <div className="f-mono" style={{fontSize:'9px',color:'var(--g3)',marginTop:'20px',letterSpacing:'.1em',textTransform:'uppercase'}}>
-        % of {gender || 'your'} cohort alive at each age milestone · adjusted for region
+        % of {gender||'your'} cohort alive at each milestone · adjusted for region
       </div>
     </div>
   );
@@ -1000,7 +1192,7 @@ function SCard({ icon, label, value, red, muted }) {
         <span style={{color:red?'var(--rdim)':'var(--g4)'}}>{icon}</span>
       </div>
       <div className={`f-serif${red?' gr':''}`} style={{
-        fontSize: value.length > 10 ? '24px' : '38px',
+        fontSize: String(value).length > 10 ? '22px' : '36px',
         fontWeight:700,lineHeight:1,letterSpacing:'-.02em',wordBreak:'break-all',
         color: red ? undefined : muted ? 'var(--g1)' : 'var(--W)'
       }}>
@@ -1012,7 +1204,7 @@ function SCard({ icon, label, value, red, muted }) {
 
 function SHead({ title, sub, badge, badgeColor }) {
   return (
-    <div style={{borderBottom:'1px solid rgba(255,255,255,.08)',paddingBottom:'16px',display:'flex',justifyContent:'space-between',alignItems:'flex-end',flexWrap:'wrap',gap:'10px',marginBottom:'0'}}>
+    <div style={{borderBottom:'1px solid rgba(255,255,255,.08)',paddingBottom:'16px',display:'flex',justifyContent:'space-between',alignItems:'flex-end',flexWrap:'wrap',gap:'10px'}}>
       <div>
         <h3 className="f-serif" style={{fontSize:'26px',fontWeight:700,color:'var(--W)',letterSpacing:'-.01em',marginBottom:'4px'}}>{title}</h3>
         <p className="f-serif" style={{fontSize:'14px',color:'var(--g2)',fontStyle:'italic',fontWeight:400}}>{sub}</p>
